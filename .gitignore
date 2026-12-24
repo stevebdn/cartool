@@ -1,0 +1,5 @@
+# Projets et scans : trop lourds pour Git, à sauvegarder à part
+*.calques
+*.tif
+*.tiff
+.vercel

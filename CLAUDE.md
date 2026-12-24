@@ -1,0 +1,70 @@
+# Calques de plans
+
+Logiciel pour superposer à la main, en calques, des plans d'une même ville à différentes époques (surtout des photos et des scans). Doit fonctionner sous Windows et Debian. Interface et documentation en français.
+
+- `calques-plans.html` : tout le logiciel (HTML, CSS, JS)
+- `README.md` : mode d'emploi pour l'utilisateur, à tenir à jour avec chaque fonction ou limite
+- `tests/` : tests automatiques, inutiles pour se servir du logiciel
+- `vercel.json`, `.vercelignore` : publication du site
+
+## Choix à respecter
+
+- **Un seul fichier HTML**, ouvert par double-clic (`file://`), sans installation, bibliothèque externe ni étape de construction. Choix validé par l'utilisateur. Si le navigateur devient trop limité, l'évolution prévue est une application installée qui garde le format `.calques`.
+- **Les images ne quittent pas l'ordinateur.** Seuls les fonds IGN et la recherche de ville utilisent Internet.
+- **Pas d'OpenStreetMap** : ses serveurs refusent les pages `file://` (« Access denied », pas de Referer). L'IGN les accepte, sans clé. Les villes de l'utilisateur sont en France.
+
+## Architecture
+
+- **Calques** : `state.layers`, du bas vers le haut, de type `image`, `tiles` (IGN) ou `draw`. Les dessins restent toujours au-dessus.
+- **Coordonnées** : chaque image a une matrice 3×3 `H` (pixels d'origine vers plan, y vers le bas). Avec un fond IGN, l'unité est le mètre Web Mercator, relatif à `state.origin`. Calculs en double précision, seule la matrice finale passe au GPU.
+- **Rendu** : `drawScene` (WebGL 2) sert à l'écran et à l'export. Dessins et poignées sont sur le canevas 2D `#ov`.
+- **Calage par repères** : `fitPoints`. 2 points : similitude, 3 : affine, 4 et plus : perspective. Lève `FitError` avec un message pour l'utilisateur.
+- **Historique** : modifier `state`, puis `commit()`, puis `refresh()` si le panneau change. Ne pas appeler `refresh()` pendant une saisie : le panneau est reconstruit et le clic en cours est perdu.
+- **Projet `.calques`** : `CALQUES1`, longueur du JSON (uint32 petit-boutiste), JSON, puis images d'origine. Tout champ ajouté à un calque doit l'être aussi dans `cleanState`, sinon il disparaît à l'ouverture.
+- **Sauvegarde automatique** : IndexedDB `calques-plans`. L'ouverture peut prendre plusieurs secondes : attendre `ready`.
+- **TIFF** : `decodeTiff`, écrit pour ce projet. Lève `TiffError` avec un message pour l'utilisateur.
+
+## Pièges rencontrés
+
+- Firefox refuse dans `createImageBitmap` un JPEG dont le `Blob` est fait de plusieurs morceaux : les recoller dans un seul tableau.
+- Zoom maximal IGN : plan et photos aériennes 19, photos 1950-1965 18, État-major 15, Cassini 14. Au-delà : 404.
+- Le catalogue IGN (GetCapabilities) a dépassé 60 s : tester plutôt des tuiles isolées.
+- Textures limitées à 8192 pixels de côté. Au-delà, affichage réduit et original conservé.
+
+## Tester
+
+```
+powershell -ExecutionPolicy Bypass -File tests\lancer.ps1
+powershell -ExecutionPolicy Bypass -File tests\lancer.ps1 calculs,souris
+```
+
+`-Garder` conserve le dossier de travail (captures d'écran, journaux). Il l'est aussi en cas d'échec. La suite complète prend environ 2 minutes sur ce PC (4 cœurs, 8 Go) : pendant le développement, lancer seulement les groupes utiles.
+
+| Groupe | Contenu |
+|---|---|
+| `calculs` | repères, rendu au pixel, projet, annulation, EXIF, reprise automatique |
+| `souris` | calage, repères, pipette, dessin et rideau avec de vrais gestes |
+| `fichiers` | enregistrement et export réels, relecture |
+| `ign` | recherche de ville, tuiles, export (demande Internet) |
+| `tiff`, `tiff-pages`, `tiff-grands` | formats, fichiers abîmés, plusieurs pages, 100 mégapixels |
+
+- Windows seulement : PowerShell pilote un Firefox sans fenêtre (WebDriver BiDi), avec un profil temporaire. Le PC n'a ni Node ni vrai Python (`python` est le raccourci du Microsoft Store).
+- Les tests accèdent directement aux variables du logiciel (`state`, `cur()`, `fitPoints`…), donc sur le vrai fichier, sans le modifier.
+- Ne pas lancer plus de deux Firefox à la fois : le PC sature et les délais sont dépassés.
+- Les `.ps1` doivent rester en UTF-8 avec BOM, sinon PowerShell 5.1 abîme les accents.
+
+## Publication
+
+- Dépôt GitHub public, site hébergé par Vercel (offre gratuite, sans compilation). Un push sur `main` met le site à jour.
+- `/` ouvre `calques-plans.html`. Le fichier garde son nom, car il s'utilise aussi par double-clic : les deux usages doivent marcher.
+- Le dépôt est public : n'y mettre ni plan, ni donnée personnelle. Les commits utilisent l'adresse masquée de GitHub.
+- L'utilisateur fait lui-même les manipulations Git : donner les commandes, ne pas les exécuter.
+
+## Non vérifié (décembre 2026)
+
+- Debian, Chrome et Chromium.
+- De vraies photos et de vrais TIFF de l'utilisateur : les tests ont utilisé des images fabriquées.
+
+## Non pris en charge
+
+PDF, HEIC, BigTIFF, CCITT groupe 3, position des GeoTIFF, déformation locale d'un plan imprécis.
