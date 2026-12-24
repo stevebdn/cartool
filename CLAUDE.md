@@ -55,10 +55,32 @@ powershell -ExecutionPolicy Bypass -File tests\lancer.ps1 calculs,souris
 
 ## Publication
 
-- Dépôt GitHub public, site hébergé par Vercel (offre gratuite, sans compilation). Un push sur `main` met le site à jour.
+- Site : https://cartool-one.vercel.app/. Dépôt GitHub public (`stevebdn/cartool`), site hébergé par Vercel (offre gratuite, sans compilation). Un push sur `main` met le site à jour.
 - `/` ouvre `calques-plans.html`. Le fichier garde son nom, car il s'utilise aussi par double-clic : les deux usages doivent marcher.
 - Le dépôt est public : n'y mettre ni plan, ni donnée personnelle. Les commits utilisent l'adresse masquée de GitHub.
 - L'utilisateur fait lui-même les manipulations Git : donner les commandes, ne pas les exécuter.
+
+## Prévu plus tard : propositions traitées par un agent
+
+Rien n'est encore fait. Circuit envisagé (décembre 2026) :
+
+1. Un visiteur remplit un formulaire sur le site, sans compte GitHub.
+2. Une fonction Vercel filtre le spam et crée une issue GitHub.
+3. L'utilisateur lit l'issue et ajoute l'étiquette `à-traiter`.
+4. L'étiquette lance l'agent (Claude Code) dans GitHub Actions. Il travaille dans une branche et ouvre une pull request.
+5. L'utilisateur essaie la modification à l'adresse provisoire créée par Vercel, puis fusionne. Le site se met à jour.
+
+À respecter :
+
+- **Jamais de push direct sur `main` par l'agent.** Le formulaire est public : le texte reçu peut contenir des instructions malveillantes. Les étapes 3 et 5 sont les deux contrôles humains.
+- **Clés secrètes hors du code** : chez Vercel, un jeton GitHub limité à la création d'issues sur ce dépôt ; chez GitHub, l'accès à Claude.
+- **Pas d'e-mail dans le formulaire** : les issues sont publiques. Proposition : une description obligatoire, rien d'autre.
+- **Le fichier à double-cliquer doit continuer à marcher** : le formulaire n'a d'effet qu'en ligne.
+
+À décider ou à vérifier :
+
+- Paiement de l'agent : abonnement Claude ou crédits API. À trancher par l'utilisateur.
+- Tests : écrits pour un PC Windows avec Firefox. Leur exécution sur une machine Windows de GitHub Actions n'a pas été essayée.
 
 ## Non vérifié (décembre 2026)
 

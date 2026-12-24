@@ -4,9 +4,7 @@ Superposez des plans d'une même ville à différentes époques, sous Windows ou
 
 ## Démarrer
 
-<!-- Adresse du site : à ajouter ici après la première mise en ligne -->
-
-**En ligne** : ouvrez l'adresse du site. **Sans Internet** : téléchargez `calques-plans.html` et double-cliquez dessus. Dans les deux cas, il faut un navigateur récent (Firefox, Chrome ou Chromium), et il n'y a rien à installer.
+**En ligne** : ouvrez [cartool-one.vercel.app](https://cartool-one.vercel.app/). **Sans Internet** : téléchargez `calques-plans.html` et double-cliquez dessus. Dans les deux cas, il faut un navigateur récent (Firefox, Chrome ou Chromium), et il n'y a rien à installer.
 
 Vos images restent sur votre ordinateur, même avec la version en ligne : elles ne sont jamais envoyées. Seuls les fonds IGN et la recherche de ville passent par Internet.
 
