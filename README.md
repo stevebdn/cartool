@@ -1,87 +1,51 @@
-# Calques de plans : mode d'emploi
+# Cartool
 
-Superposez des plans d'une même ville à différentes époques, sous Windows ou Debian.
+Overlay maps of the same town from different periods, as layers, to see how streets, walls and buildings have changed.
 
-## Démarrer
+**[Open the app in English](https://cartool-one.vercel.app/?lang=en)** · **[Ouvrir l'application en français](https://cartool-one.vercel.app/?lang=fr)**
 
-**En ligne** : ouvrez [cartool-one.vercel.app](https://cartool-one.vercel.app/). **Sans Internet** : téléchargez `calques-plans.html` et double-cliquez dessus. Dans les deux cas, il faut un navigateur récent (Firefox, Chrome ou Chromium), et il n'y a rien à installer.
+*En français : l'application est en français par défaut. Le mode d'emploi se trouve dans l'application, bouton « Aide ».*
 
-Vos images restent sur votre ordinateur, même avec la version en ligne : elles ne sont jamais envoyées. Seuls les fonds IGN et la recherche de ville passent par Internet.
+Cartool is designed first for France: its online base maps come from IGN, the French national mapping agency. It also works for any other place if you use your own image as the base map.
 
-La copie automatique du travail est propre à chaque version. Pour passer du fichier téléchargé au site, ou d'un ordinateur à l'autre, enregistrez un projet `.calques` et rouvrez-le.
+## Features
 
-## Superposer deux plans
+- **Layers** from photos and scans (JPG, PNG, WebP, TIFF), with order, opacity and locking
+- **Alignment** by hand, by dragging the four corners, or with control points placed on both maps, including perspective correction
+- **IGN base maps**: current map, aerial photos, aerial photos from 1950-1965, 19th-century General Staff map, 18th-century Cassini map
+- **Comparison**: transparent paper, one tint per period, swipe bar
+- **Drawing**: lines, areas and text
+- **Export** to PNG, and projects saved in a single `.calques` file
+- **French and English** interface, with built-in help
 
-1. **Choisir la base.** « Fond IGN » pour chercher une ville et afficher une carte, ou « Ajouter des plans » pour prendre votre propre image. La première image ajoutée sert de base.
-2. **Ajouter les plans anciens** (JPG, PNG, WebP ou TIFF) avec « Ajouter des plans », ou en les déposant dans la fenêtre.
-3. **Caler chaque plan** (voir ci-dessous).
-4. **Verrouiller** le calque une fois calé, pour ne plus le bouger par erreur.
-5. **Enregistrer** le projet.
+## Use it
 
-Dans la liste, le calque du haut passe devant. Le curseur règle l'opacité.
+- **Online**: use the links above.
+- **Offline**: download [`calques-plans.html`](calques-plans.html) and double-click it. There is nothing to install. The IGN base maps still need the Internet.
 
-## Caler un plan
+You need a recent version of Firefox, Chrome or Chromium, with WebGL 2. The user guide is in the app: click **Help** or press F1.
 
-| Outil | Quand l'utiliser |
-|---|---|
-| **Caler** | Pour déplacer, agrandir (coins) et tourner (rond du haut) |
-| **4 coins** | Photo prise de biais : tirez chaque coin à sa place |
-| **Repères** | Le plus précis : montrez les mêmes lieux sur les deux plans |
+## Privacy
 
-Avec **Repères**, cliquez un lieu sur le plan ancien, puis le même lieu sur la base, et recommencez. Entre deux clics, vous pouvez déplacer la vue et zoomer. Terminez par « Appliquer le calage ».
+Your images stay on your computer, even with the online version: they are never uploaded. Only two things use the Internet: loading IGN base maps and searching for a town, both from IGN servers.
 
-- 2 repères : position, rotation et taille. 3 : étirement en plus. 4 ou plus : perspective.
-- Prenez des lieux qui n'ont pas bougé (église, pont) et bien répartis, jamais alignés.
-- Un écart en rouge signale un repère à vérifier.
-- Si le résultat est trop déformé, choisissez « Affine » dans « Déformation permise ».
+## Limitations
 
-## Comparer
+- An old map drawn without accurate surveying will never match everywhere.
+- PDF and HEIC files must be converted first. BigTIFF, CCITT Group 3 and floating-point TIFF files are not supported.
+- Images over 8192 pixels on a side are shown at reduced resolution. The original is kept in the project.
+- Tested on Windows with Firefox. Reports from other systems and browsers are welcome.
 
-- **Papier transparent** : efface le fond du plan. Prenez la couleur du papier avec la pipette, puis réglez le seuil.
-- **Teinte** : une couleur par époque.
-- **Rideau** : une barre à glisser. Choisissez pour chaque calque s'il apparaît à gauche, à droite ou des deux côtés.
-- **Touche M maintenue** : cache le calque choisi le temps d'un coup d'œil.
+## Development
 
-## Dessiner
+Everything is in one file, `calques-plans.html`: plain HTML, CSS and JavaScript with WebGL 2, no dependencies and no build step. Code comments and `CLAUDE.md` are in French.
 
-« Ligne », « Surface » et « Texte » écrivent sur un calque de dessin, toujours placé au-dessus des plans. « Retoucher » permet de déplacer, modifier ou effacer. Double-cliquez un texte pour le corriger.
+The tests run on Windows and drive a headless Firefox:
 
-## Enregistrer
-
-« Enregistrer » crée un fichier `.calques` contenant les images et tous les réglages. Il s'ouvre aussi bien sous Windows que sous Debian.
-
-- **Firefox** crée un nouveau fichier dans vos téléchargements à chaque enregistrement.
-- **Chrome et Chromium** peuvent mettre à jour le même fichier.
-
-Le navigateur garde aussi une copie automatique, proposée à la réouverture. Elle disparaît si vous effacez les données du navigateur : le fichier `.calques` reste votre vraie sauvegarde. N'ouvrez le logiciel que dans un seul onglet à la fois.
-
-## Raccourcis
-
-| Touche | Action |
-|---|---|
-| Molette | Zoomer |
-| Espace ou bouton du milieu + glisser | Déplacer la vue, quel que soit l'outil |
-| V, D, C, R | Main, Caler, 4 coins, Repères |
-| L, S, T, E | Ligne, Surface, Texte, Retoucher |
-| Flèches | Déplacer finement le plan (outils Caler et 4 coins) |
-| Page haut, Page bas | Tourner finement |
-| + et - | Agrandir, réduire finement |
-| Maj + touche | Réglage dix fois plus grand |
-| F | Tout voir |
-| Ctrl+Z, Ctrl+Y | Annuler, rétablir |
-| Ctrl+S, Ctrl+O | Enregistrer, ouvrir |
-
-## Limites
-
-- Un plan ancien dessiné sans mesures précises ne coïncidera jamais partout. Les repères donnent le meilleur compromis.
-- Les PDF et photos HEIC (iPhone) sont à convertir en JPG ou PNG.
-- Les TIFF courants sont lus directement. Sont refusés, avec un message : les BigTIFF, la compression CCITT groupe 3, les anciens TIFF-JPEG et les valeurs flottantes. Si le fichier a plusieurs pages, la plus grande est affichée. Les couleurs CMJN sont approchées, et la position géographique d'un GeoTIFF est ignorée.
-- Un TIFF est souvent lourd, et il est conservé tel quel dans le projet `.calques`. Pour alléger le projet, convertissez-le d'abord en JPG.
-- Un projet contenant un TIFF demande une version récente du logiciel : si vous utilisez le fichier téléchargé, retéléchargez `calques-plans.html` sur chaque ordinateur.
-- Une image de plus de 8192 pixels de côté est affichée en définition réduite. L'original est conservé dans le projet.
-- Les fonds IGN demandent Internet et ne sont pas inclus dans le projet. Cassini et l'État-major sont flous en zoom fort : ce sont des cartes à petite échelle.
-- OpenStreetMap n'est pas proposé, car ses serveurs refusent les pages ouvertes depuis un simple fichier.
+```
+powershell -ExecutionPolicy Bypass -File tests\lancer.ps1
+```
 
 ## Licence
 
-MIT, voir [LICENSE](LICENSE). Les fonds de carte restent la propriété de l'IGN et de la BnF.
+[MIT](LICENSE). The base maps belong to IGN and BnF.

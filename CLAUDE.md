@@ -1,9 +1,9 @@
 # Calques de plans
 
-Logiciel pour superposer à la main, en calques, des plans d'une même ville à différentes époques (surtout des photos et des scans). Doit fonctionner sous Windows et Debian. Interface et documentation en français.
+Logiciel pour superposer à la main, en calques, des plans d'une même ville à différentes époques (surtout des photos et des scans). Doit fonctionner sous Windows et Debian. Public principal français, sans exclure les anglophones : application en français par défaut et en anglais, README en anglais, ce fichier en français.
 
 - `calques-plans.html` : tout le logiciel (HTML, CSS, JS)
-- `README.md` : mode d'emploi pour l'utilisateur, à tenir à jour avec chaque fonction ou limite
+- `README.md` : présentation en anglais. Le mode d'emploi détaillé est dans l'aide de l'application, pas ici
 - `tests/` : tests automatiques, inutiles pour se servir du logiciel
 - `vercel.json`, `.vercelignore` : publication du site
 
@@ -23,6 +23,15 @@ Logiciel pour superposer à la main, en calques, des plans d'une même ville à 
 - **Projet `.calques`** : `CALQUES1`, longueur du JSON (uint32 petit-boutiste), JSON, puis images d'origine. Tout champ ajouté à un calque doit l'être aussi dans `cleanState`, sinon il disparaît à l'ouverture.
 - **Sauvegarde automatique** : IndexedDB `calques-plans`. L'ouverture peut prendre plusieurs secondes : attendre `ready`.
 - **TIFF** : `decodeTiff`, écrit pour ce projet. Lève `TiffError` avec un message pour l'utilisateur.
+
+## Langues et aide
+
+- **Français par défaut**, même si le navigateur est dans une autre langue. Ordre de priorité : `?lang=en` ou `?lang=fr`, dernier choix (`localStorage`), français.
+- **Tout nouveau texte** s'écrit en français dans le code et passe par `tr("texte {nom}", {nom})`, avec sa traduction dans `EN`. `toast`, `ask`, `field`, `btn`, `AppError`, `FitError` et `TiffError` appellent déjà `tr`. Ne pas assembler des morceaux de phrases.
+- **Même mot, deux sens** : `Annuler|action` (Undo) et `Annuler` (Cancel). Dans la page, attribut `data-ctx`.
+- **Textes fixes de la page** : relevés tout seuls au démarrage (`STATIC`), il suffit de les ajouter à `EN`.
+- **Toute fonction ajoutée ou modifiée** met à jour l'aide (`#dHelp`) dans les deux langues. Le groupe de tests `langues` signale les oublis.
+- Un nom de calque appartient au projet : il ne change pas avec la langue.
 
 ## Pièges rencontrés
 
@@ -45,6 +54,7 @@ powershell -ExecutionPolicy Bypass -File tests\lancer.ps1 calculs,souris
 | `calculs` | repères, rendu au pixel, projet, annulation, EXIF, reprise automatique |
 | `souris` | calage, repères, pipette, dessin et rideau avec de vrais gestes |
 | `fichiers` | enregistrement et export réels, relecture |
+| `langues` | traductions complètes, bascule, choix retenu, aide dans les deux langues |
 | `ign` | recherche de ville, tuiles, export (demande Internet) |
 | `tiff`, `tiff-pages`, `tiff-grands` | formats, fichiers abîmés, plusieurs pages, 100 mégapixels |
 

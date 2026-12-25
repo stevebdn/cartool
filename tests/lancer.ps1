@@ -2,7 +2,7 @@
    Tout :             powershell -ExecutionPolicy Bypass -File lancer.ps1
    Certains groupes : powershell -ExecutionPolicy Bypass -File lancer.ps1 calculs,souris
    -Garder conserve le dossier de travail (captures d'écran, journaux). #>
-param([string]$Groupes='calculs,souris,fichiers,ign,tiff,tiff-pages,tiff-grands',[switch]$Garder)
+param([string]$Groupes='calculs,souris,fichiers,langues,ign,tiff,tiff-pages,tiff-grands',[switch]$Garder)
 $ErrorActionPreference='Stop';[Console]::OutputEncoding=[Text.Encoding]::UTF8
 $page=Join-Path (Split-Path $PSScriptRoot) 'calques-plans.html'
 $ff=@("$env:ProgramFiles\Mozilla Firefox\firefox.exe","${env:ProgramFiles(x86)}\Mozilla Firefox\firefox.exe")|?{Test-Path $_}|select -First 1
