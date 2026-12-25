@@ -1,102 +1,118 @@
-# Calques de plans
+# Cartool
 
-Logiciel pour superposer à la main, en calques, des plans d'une même ville à différentes époques (surtout des photos et des scans). Doit fonctionner sous Windows et Debian. Public principal français, sans exclure les anglophones : application en français par défaut et en anglais, README en anglais, ce fichier en français.
+App for overlaying maps of the same town from different periods, as layers aligned by hand (mostly photos and scans). It must work on Windows and Debian. The main audience is French, without excluding English speakers: the app is in French by default and also in English.
 
-- `calques-plans.html` : tout le logiciel (HTML, CSS, JS)
-- `README.md` : présentation en anglais. Le mode d'emploi détaillé est dans l'aide de l'application, pas ici
-- `tests/` : tests automatiques, inutiles pour se servir du logiciel
-- `vercel.json`, `.vercelignore` : publication du site
+- `calques-plans.html`: the whole app (HTML, CSS, JS)
+- `README.md`: overview in English. The detailed user guide is the in-app help, not the README
+- `tests/`: automated tests, not needed to use the app
+- `vercel.json`, `.vercelignore`: website publishing
 
-## Choix à respecter
+## Language of the project
 
-- **Un seul fichier HTML**, ouvert par double-clic (`file://`), sans installation, bibliothèque externe ni étape de construction. Choix validé par l'utilisateur. Si le navigateur devient trop limité, l'évolution prévue est une application installée qui garde le format `.calques`.
-- **Les images ne quittent pas l'ordinateur.** Seuls les fonds IGN et la recherche de ville utilisent Internet.
-- **Pas d'OpenStreetMap** : ses serveurs refusent les pages `file://` (« Access denied », pas de Referer). L'IGN les accepte, sans clé. Les villes de l'utilisateur sont en France.
+- `README.md` and this file are in English. Code comments, test output and the source strings of the interface are in French.
+- Reply to people in the language they write in.
+
+| French in the code | Meaning |
+|---|---|
+| calque | layer |
+| plan | (town) map |
+| caler, calage | align, alignment |
+| repère (`gcp` in the code) | control point |
+| rideau (`curtain`) | swipe bar |
+| fond | base map |
+| époque (`era`) | period |
+| `OK` / `ECHEC` in the tests | pass / fail |
+
+## Decisions to respect
+
+- **One single HTML file**, opened by double-click (`file://`), with no installation, external library or build step. This was agreed with the maintainer. If the browser becomes too limiting, the planned next step is an installed app that keeps the `.calques` format.
+- **Images never leave the computer.** Only the IGN base maps and the town search use the Internet.
+- **No OpenStreetMap**: its servers reject `file://` pages ("Access denied", no Referer). IGN accepts them, without a key, and the target towns are in France.
 
 ## Architecture
 
-- **Calques** : `state.layers`, du bas vers le haut, de type `image`, `tiles` (IGN) ou `draw`. Les dessins restent toujours au-dessus.
-- **Coordonnées** : chaque image a une matrice 3×3 `H` (pixels d'origine vers plan, y vers le bas). Avec un fond IGN, l'unité est le mètre Web Mercator, relatif à `state.origin`. Calculs en double précision, seule la matrice finale passe au GPU.
-- **Rendu** : `drawScene` (WebGL 2) sert à l'écran et à l'export. Dessins et poignées sont sur le canevas 2D `#ov`.
-- **Calage par repères** : `fitPoints`. 2 points : similitude, 3 : affine, 4 et plus : perspective. Lève `FitError` avec un message pour l'utilisateur.
-- **Historique** : modifier `state`, puis `commit()`, puis `refresh()` si le panneau change. Ne pas appeler `refresh()` pendant une saisie : le panneau est reconstruit et le clic en cours est perdu.
-- **Projet `.calques`** : `CALQUES1`, longueur du JSON (uint32 petit-boutiste), JSON, puis images d'origine. Tout champ ajouté à un calque doit l'être aussi dans `cleanState`, sinon il disparaît à l'ouverture.
-- **Sauvegarde automatique** : IndexedDB `calques-plans`. L'ouverture peut prendre plusieurs secondes : attendre `ready`.
-- **TIFF** : `decodeTiff`, écrit pour ce projet. Lève `TiffError` avec un message pour l'utilisateur.
+- **Layers**: `state.layers`, from bottom to top, of type `image`, `tiles` (IGN) or `draw`. Drawings always stay on top.
+- **Coordinates**: each image has a 3×3 matrix `H` (original pixels to map, y pointing down). With an IGN base map, the unit is the Web Mercator metre, relative to `state.origin`. Computed in double precision; only the final matrix goes to the GPU.
+- **Rendering**: `drawScene` (WebGL 2) is used for both screen and export. Drawings and handles are on the 2D canvas `#ov`.
+- **Alignment by control points**: `fitPoints`. 2 points: similarity, 3: affine, 4 or more: perspective. Throws `FitError` with a message for the user.
+- **History**: change `state`, then call `commit()`, then `refresh()` if the panel changes. Do not call `refresh()` while the user is typing: the panel is rebuilt and the click in progress is lost.
+- **`.calques` project**: `CALQUES1`, JSON length (little-endian uint32), JSON, then the original images. Any field added to a layer must also be added to `cleanState`, otherwise it disappears when the project is opened.
+- **Autosave**: IndexedDB `calques-plans`. Opening it can take several seconds: wait for `ready`.
+- **TIFF**: `decodeTiff`, written for this project. Throws `TiffError` with a message for the user.
 
-## Langues et aide
+## Interface languages and help
 
-- **Français par défaut**, même si le navigateur est dans une autre langue. Ordre de priorité : `?lang=en` ou `?lang=fr`, dernier choix (`localStorage`), français.
-- **Tout nouveau texte** s'écrit en français dans le code et passe par `tr("texte {nom}", {nom})`, avec sa traduction dans `EN`. `toast`, `ask`, `field`, `btn`, `AppError`, `FitError` et `TiffError` appellent déjà `tr`. Ne pas assembler des morceaux de phrases.
-- **Même mot, deux sens** : `Annuler|action` (Undo) et `Annuler` (Cancel). Dans la page, attribut `data-ctx`.
-- **Textes fixes de la page** : relevés tout seuls au démarrage (`STATIC`), il suffit de les ajouter à `EN`.
-- **Toute fonction ajoutée ou modifiée** met à jour l'aide (`#dHelp`) dans les deux langues. Le groupe de tests `langues` signale les oublis.
-- Un nom de calque appartient au projet : il ne change pas avec la langue.
+- **French by default**, even if the browser is set to another language. Order of priority: `?lang=en` or `?lang=fr`, last choice (`localStorage`), French.
+- **Every new string** is written in French in the code and goes through `tr("texte {nom}", {nom})`, with its translation in `EN`. `toast`, `ask`, `field`, `btn`, `AppError`, `FitError` and `TiffError` already call `tr`. Do not build sentences from fragments.
+- **Same word, two meanings**: `Annuler|action` (Undo) and `Annuler` (Cancel). In the page, use the `data-ctx` attribute.
+- **Static text in the page** is collected automatically at startup (`STATIC`): just add it to `EN`.
+- **Any feature added or changed** must be reflected in the help (`#dHelp`) in both languages. The `langues` test group catches missing translations and help versions that do not match, but not help that is out of date.
+- A layer name belongs to the project: it does not change with the language.
 
-## Pièges rencontrés
+## Pitfalls already met
 
-- Firefox refuse dans `createImageBitmap` un JPEG dont le `Blob` est fait de plusieurs morceaux : les recoller dans un seul tableau.
-- Zoom maximal IGN : plan et photos aériennes 19, photos 1950-1965 18, État-major 15, Cassini 14. Au-delà : 404.
-- Le catalogue IGN (GetCapabilities) a dépassé 60 s : tester plutôt des tuiles isolées.
-- Textures limitées à 8192 pixels de côté. Au-delà, affichage réduit et original conservé.
+- Firefox's `createImageBitmap` rejects a JPEG whose `Blob` is made of several parts: join them into a single array first.
+- Maximum IGN zoom levels: current map and aerial photos 19, 1950-1965 photos 18, État-major 15, Cassini 14. Beyond that: 404.
+- The IGN catalogue (GetCapabilities) took over 60 s: test individual tiles instead.
+- Textures are limited to 8192 pixels per side. Larger images are shown at reduced resolution and the original is kept.
 
-## Tester
+## Testing
 
 ```
 powershell -ExecutionPolicy Bypass -File tests\lancer.ps1
 powershell -ExecutionPolicy Bypass -File tests\lancer.ps1 calculs,souris
 ```
 
-`-Garder` conserve le dossier de travail (captures d'écran, journaux). Il l'est aussi en cas d'échec. La suite complète prend environ 2 minutes sur ce PC (4 cœurs, 8 Go) : pendant le développement, lancer seulement les groupes utiles.
+`-Garder` keeps the working folder (screenshots, logs). It is also kept when a test fails. The full suite takes 1 to 2 minutes on the maintainer's PC (4 cores, 8 GB): during development, run only the relevant groups.
 
-| Groupe | Contenu |
+| Group | Covers |
 |---|---|
-| `calculs` | repères, rendu au pixel, projet, annulation, EXIF, reprise automatique |
-| `souris` | calage, repères, pipette, dessin et rideau avec de vrais gestes |
-| `fichiers` | enregistrement et export réels, relecture |
-| `langues` | traductions complètes, bascule, choix retenu, aide dans les deux langues |
-| `ign` | recherche de ville, tuiles, export (demande Internet) |
-| `tiff`, `tiff-pages`, `tiff-grands` | formats, fichiers abîmés, plusieurs pages, 100 mégapixels |
+| `calculs` | control points, pixel-level rendering, project files, undo, EXIF, autosave recovery |
+| `souris` | alignment, control points, colour picker, drawing and swipe bar with real mouse gestures |
+| `fichiers` | real saving and exporting, reopening |
+| `langues` | complete translations, switching, remembered choice, help in both languages |
+| `ign` | town search, tiles, export (needs the Internet) |
+| `tiff`, `tiff-pages`, `tiff-grands` | formats, damaged files, multiple pages, 100 megapixels |
 
-- Windows seulement : PowerShell pilote un Firefox sans fenêtre (WebDriver BiDi), avec un profil temporaire. Le PC n'a ni Node ni vrai Python (`python` est le raccourci du Microsoft Store).
-- Les tests accèdent directement aux variables du logiciel (`state`, `cur()`, `fitPoints`…), donc sur le vrai fichier, sans le modifier.
-- Ne pas lancer plus de deux Firefox à la fois : le PC sature et les délais sont dépassés.
-- Les `.ps1` doivent rester en UTF-8 avec BOM, sinon PowerShell 5.1 abîme les accents.
+- Windows only: PowerShell drives a headless Firefox (WebDriver BiDi) with a temporary profile. The maintainer's PC has neither Node nor a real Python (`python` is the Microsoft Store shortcut).
+- The tests access the app's variables directly (`state`, `cur()`, `fitPoints`…), so they run on the real file, unmodified.
+- Do not run more than two Firefox instances at once: the PC is overloaded and the tests time out.
+- The `.ps1` files must stay in UTF-8 with BOM, otherwise PowerShell 5.1 corrupts the accents.
 
-## Publication
+## Publishing
 
-- Site : https://cartool-one.vercel.app/. Dépôt GitHub public (`stevebdn/cartool`), site hébergé par Vercel (offre gratuite, sans compilation). Un push sur `main` met le site à jour.
-- `/` ouvre `calques-plans.html`. Le fichier garde son nom, car il s'utilise aussi par double-clic : les deux usages doivent marcher.
-- Le dépôt est public : n'y mettre ni plan, ni donnée personnelle. Les commits utilisent l'adresse masquée de GitHub.
-- L'utilisateur fait lui-même les manipulations Git : donner les commandes, ne pas les exécuter.
+- Website: https://cartool-one.vercel.app/. Public GitHub repository (`stevebdn/cartool`), hosted by Vercel (free plan, no build). A push to `main` updates the site.
+- `/` opens `calques-plans.html`. The file keeps its name because it is also used by double-click: both uses must work.
+- The repository is public: never add maps or personal data. The maintainer's commits use GitHub's private email address.
+- **In the maintainer's local copy, do not run Git commands that change anything** (commit, push, merge, config…): give the commands instead. Reading (status, log, diff) is fine.
 
-## Prévu plus tard : propositions traitées par un agent
+## Planned for later: suggestions handled by an agent
 
-Rien n'est encore fait. Circuit envisagé (décembre 2026) :
+Nothing has been built yet. Intended workflow (December 2026):
 
-1. Un visiteur remplit un formulaire sur le site, sans compte GitHub.
-2. Une fonction Vercel filtre le spam et crée une issue GitHub.
-3. L'utilisateur lit l'issue et ajoute l'étiquette `à-traiter`.
-4. L'étiquette lance l'agent (Claude Code) dans GitHub Actions. Il travaille dans une branche et ouvre une pull request.
-5. L'utilisateur essaie la modification à l'adresse provisoire créée par Vercel, puis fusionne. Le site se met à jour.
+1. A visitor fills in a form on the website, without a GitHub account.
+2. A Vercel function filters spam and creates a GitHub issue.
+3. The maintainer reads the issue and adds the label `à-traiter` ("to do").
+4. The label starts the agent (Claude Code) in GitHub Actions. It works on a branch and opens a pull request.
+5. The maintainer tries the change at the preview address created by Vercel, then merges. The site is updated.
 
-À respecter :
+To respect:
 
-- **Jamais de push direct sur `main` par l'agent.** Le formulaire est public : le texte reçu peut contenir des instructions malveillantes. Les étapes 3 et 5 sont les deux contrôles humains.
-- **Clés secrètes hors du code** : chez Vercel, un jeton GitHub limité à la création d'issues sur ce dépôt ; chez GitHub, l'accès à Claude.
-- **Pas d'e-mail dans le formulaire** : les issues sont publiques. Proposition : une description obligatoire, rien d'autre.
-- **Le fichier à double-cliquer doit continuer à marcher** : le formulaire n'a d'effet qu'en ligne.
+- **The agent never pushes directly to `main`.** The form is public, so the text received may contain malicious instructions. Steps 3 and 5 are the two human checks.
+- **Secret keys stay out of the code**: at Vercel, a GitHub token limited to creating issues on this repository; at GitHub, the access to Claude.
+- **No email in the form**: issues are public. Suggestion: one required description and nothing else.
+- **The double-click file must keep working**: the form only works online.
 
-À décider ou à vérifier :
+To decide or check:
 
-- Paiement de l'agent : abonnement Claude ou crédits API. À trancher par l'utilisateur.
-- Tests : écrits pour un PC Windows avec Firefox. Leur exécution sur une machine Windows de GitHub Actions n'a pas été essayée.
+- How to pay for the agent: Claude subscription or API credits. The maintainer decides.
+- Tests: written for a Windows PC with Firefox. Running them on a GitHub Actions Windows machine has not been tried.
 
-## Non vérifié (décembre 2026)
+## Not verified (December 2026)
 
-- Debian, Chrome et Chromium.
-- De vraies photos et de vrais TIFF de l'utilisateur : les tests ont utilisé des images fabriquées.
+- Debian, Chrome and Chromium.
+- Real photos and real TIFF files: the tests used made-up images.
 
-## Non pris en charge
+## Not supported
 
-PDF, HEIC, BigTIFF, CCITT groupe 3, position des GeoTIFF, déformation locale d'un plan imprécis.
+PDF, HEIC, BigTIFF, CCITT Group 3, GeoTIFF position, local warping of an inaccurate map.

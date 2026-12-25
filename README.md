@@ -38,7 +38,7 @@ Your images stay on your computer, even with the online version: they are never 
 
 ## Development
 
-Everything is in one file, `calques-plans.html`: plain HTML, CSS and JavaScript with WebGL 2, no dependencies and no build step. Code comments and `CLAUDE.md` are in French.
+Everything is in one file, `calques-plans.html`: plain HTML, CSS and JavaScript with WebGL 2, no dependencies and no build step. Code comments are in French. [`CLAUDE.md`](CLAUDE.md) describes the architecture, the design decisions and a short French-English glossary.
 
 The tests run on Windows and drive a headless Firefox:
 
